@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useCallback, useRef } from "react";
 
 /* ─────────────────────────── DATA ─────────────────────────── */
@@ -387,7 +386,7 @@ function Splash({ onStart }) {
       alignItems:"center",justifyContent:"center",padding:"2rem",textAlign:"center",
       fontFamily:"'Amiri',serif",direction:"rtl",animation:"fadeIn .6s ease"}}>
       <div style={{fontSize:"4rem",fontWeight:700,color:"#C9A84C",letterSpacing:2,marginBottom:"0.5rem",
-        textShadow:"0 0 40px rgba(201,168,76,0.4)"}}>الزاهد</div>
+        textShadow:"0 0 40px rgba(201,168,76,0.4)"}}>زاهد</div>
       <div style={{width:180,height:2,background:"linear-gradient(90deg,transparent,#C9A84C,transparent)",margin:"1rem auto"}}/>
       <div style={{fontSize:"1.3rem",color:"#C9A84C",marginBottom:"0.25rem"}}>صدقة جارية</div>
       <div style={{fontSize:"1.1rem",color:"#e8dcc8",marginBottom:"0.5rem"}}>على روح الدكتور حمدي الزاهد</div>
@@ -642,6 +641,23 @@ export default function Elzahed() {
   const [streak, setStreak]       = useState(0);
   const [celebrate, setCelebrate] = useState(false);
   const [loaded, setLoaded]       = useState(false);
+  const [showReset, setShowReset] = useState(false);
+  const [showScrollHint, setShowScrollHint] = useState(true);
+  const tabScrollRef = useRef(null);
+
+  const handleTabScroll = () => {
+    if (!tabScrollRef.current) return;
+    const { scrollLeft, scrollWidth, clientWidth } = tabScrollRef.current;
+    setShowScrollHint(scrollLeft < scrollWidth - clientWidth - 10);
+  };
+
+  const resetAll = async () => {
+    setChecked({});
+    setTasbihCounts({});
+    await sSet(SK.checked, "{}");
+    await sSet(SK.tasbih, "{}");
+    setShowReset(false);
+  };
 
   /* ── Load ── */
   useEffect(() => {
@@ -751,6 +767,7 @@ export default function Elzahed() {
         @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap');
         @keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
         @keyframes cardIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+        @keyframes pulseArrow{0%,100%{opacity:0.4;transform:translateX(0)}50%{opacity:1;transform:translateX(-3px)}}
         *{box-sizing:border-box;}
         ::-webkit-scrollbar{width:4px}
         ::-webkit-scrollbar-thumb{background:#C9A84C44;border-radius:2px}
@@ -765,31 +782,48 @@ export default function Elzahed() {
       <div style={{position:"sticky",top:0,zIndex:50,background:"rgba(13,31,18,0.97)",
         backdropFilter:"blur(12px)",borderBottom:"1px solid rgba(201,168,76,0.15)"}}>
         <div style={{padding:"10px 16px 6px",display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-          <div style={{fontSize:"1.6rem",color:"#C9A84C",fontWeight:700}}>الزاهد</div>
+          <div style={{fontSize:"1.6rem",color:"#C9A84C",fontWeight:700}}>زاهد</div>
           <div style={{display:"flex",alignItems:"center",gap:10}}>
             {streak>0&&<div style={{background:"rgba(201,168,76,0.12)",border:"1px solid rgba(201,168,76,0.3)",
               borderRadius:20,padding:"2px 10px",color:"#C9A84C",fontSize:"0.85rem"}}>🔥 {streak}</div>}
             <div style={{color:"#C9A84C",fontSize:"0.9rem"}}>{globalPct}%</div>
+            <button onClick={()=>setShowReset(true)}
+              style={{background:"rgba(255,255,255,0.06)",border:"1px solid rgba(255,255,255,0.12)",
+                borderRadius:20,padding:"2px 10px",color:"#a89070",fontSize:"0.78rem",
+                fontFamily:"'Amiri',serif",cursor:"pointer"}}>
+              إعادة ضبط
+            </button>
           </div>
         </div>
         <div style={{padding:"0 16px 8px"}}>
           <ProgressBar done={done} total={total} color="#C9A84C" height={6}/>
           <div style={{color:"#7a9080",fontSize:"0.78rem",marginTop:4,textAlign:"left"}}>{done} / {total} دعاء</div>
         </div>
-        <div style={{overflowX:"auto",display:"flex",gap:4,padding:"0 12px 10px",scrollbarWidth:"none"}}>
-          {tabStats.map(t=>(
-            <button key={t.id} className="tbtn" onClick={()=>setActiveTab(t.id)}
-              style={{padding:"6px 12px",borderRadius:20,whiteSpace:"nowrap",fontSize:"0.82rem",
-                background:activeTab===t.id?t.color+"22":"transparent",
-                border:`1px solid ${activeTab===t.id?t.color+"88":"transparent"}`,
-                color:activeTab===t.id?t.color:"#7a9080"}}>
-              <span style={{marginLeft:4}}>{t.icon}</span>
-              {t.title}
-              <span style={{marginRight:4,fontSize:"0.72rem",color:activeTab===t.id?t.color+"cc":"#556"}}>
-                {" "}{t.done}/{t.total}
-              </span>
-            </button>
-          ))}
+        <div style={{position:"relative"}}>
+          <div ref={tabScrollRef} onScroll={handleTabScroll}
+            style={{overflowX:"auto",display:"flex",gap:4,padding:"0 12px 10px",scrollbarWidth:"none"}}>
+            {tabStats.map(t=>(
+              <button key={t.id} className="tbtn" onClick={()=>setActiveTab(t.id)}
+                style={{padding:"6px 12px",borderRadius:20,whiteSpace:"nowrap",fontSize:"0.82rem",
+                  background:activeTab===t.id?t.color+"22":"transparent",
+                  border:`1px solid ${activeTab===t.id?t.color+"88":"transparent"}`,
+                  color:activeTab===t.id?t.color:"#7a9080"}}>
+                <span style={{marginLeft:4}}>{t.icon}</span>
+                {t.title}
+                <span style={{marginRight:4,fontSize:"0.72rem",color:activeTab===t.id?t.color+"cc":"#556"}}>
+                  {" "}{t.done}/{t.total}
+                </span>
+              </button>
+            ))}
+          </div>
+          {/* Scroll hint arrow */}
+          {showScrollHint && (
+            <div style={{position:"absolute",left:0,top:0,bottom:10,width:36,
+              background:"linear-gradient(to left,transparent,rgba(13,31,18,0.95))",
+              display:"flex",alignItems:"center",justifyContent:"center",pointerEvents:"none"}}>
+              <span style={{color:"#C9A84C",fontSize:"1rem",animation:"pulseArrow 1.2s infinite"}}>←</span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -814,6 +848,38 @@ export default function Elzahed() {
           </>
         )}
       </div>
+
+      {/* ── RESET MODAL ── */}
+      {showReset && (
+        <div style={{position:"fixed",inset:0,zIndex:95,background:"rgba(0,0,0,0.85)",
+          display:"flex",alignItems:"center",justifyContent:"center",padding:"2rem",
+          fontFamily:"'Amiri',serif",direction:"rtl"}}>
+          <div style={{background:"#0D1F12",border:"1px solid rgba(201,168,76,0.3)",
+            borderRadius:16,padding:"1.5rem",maxWidth:320,width:"100%",textAlign:"center"}}>
+            <div style={{fontSize:"2rem",marginBottom:"0.5rem"}}>⚠️</div>
+            <div style={{fontSize:"1.2rem",color:"#e8dcc8",fontWeight:700,marginBottom:"0.5rem"}}>
+              إعادة ضبط الورد؟
+            </div>
+            <div style={{color:"#a89070",fontSize:"0.95rem",lineHeight:1.8,marginBottom:"1.5rem"}}>
+              سيتم مسح جميع الأذكار المحددة وعدادات التسبيح
+            </div>
+            <div style={{display:"flex",gap:10}}>
+              <button onClick={()=>setShowReset(false)}
+                style={{flex:1,padding:"10px",background:"rgba(255,255,255,0.06)",
+                  border:"1px solid rgba(255,255,255,0.12)",borderRadius:10,
+                  color:"#e8dcc8",fontFamily:"'Amiri',serif",fontSize:"1rem",cursor:"pointer"}}>
+                إلغاء
+              </button>
+              <button onClick={resetAll}
+                style={{flex:1,padding:"10px",background:"#B71C1C",border:"none",
+                  borderRadius:10,color:"#fff",fontFamily:"'Amiri',serif",
+                  fontSize:"1rem",fontWeight:700,cursor:"pointer"}}>
+                نعم، إعادة
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── BOTTOM NAV ── */}
       <div style={{position:"fixed",bottom:0,left:"50%",transform:"translateX(-50%)",
