@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-
+import { Analytics } from '@vercel/analytics/react';
 /* ─────────────────────────── DATA ─────────────────────────── */
 
 const TABS = [
@@ -895,6 +895,7 @@ export default function Elzahed() {
           </button>
         ))}
       </div>
+      <Analytics />
     </div>
   );
 }
